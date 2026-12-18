@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why a moving star shimmers</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101623;color:#edf2fa;font-family:system-ui,sans-serif;line-height:1.5}
+main{max-width:1080px;margin:auto;padding:clamp(16px,4vw,46px)}
+header{margin-bottom:24px}.eyebrow{margin:0;color:#a4b9d6;font-size:.77rem;font-weight:750;letter-spacing:.13em;text-transform:uppercase}
+h1{font-size:clamp(1.8rem,4vw,3rem);line-height:1.14;margin:.35rem 0 .75rem}p{margin:.35rem 0 .8rem}.intro{color:#c8d5e9;max-width:72ch}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:1rem 0; padding:12px 14px;background:#1e293b;border-radius:12px}
+button{font:inherit;color:#edf2fa;background:#263750;border:1px solid #677f9e;border-radius:8px;padding:.35rem .74rem;cursor:pointer}button:hover{background:#334c70}
+button:focus-visible,input:focus-visible{outline:3px solid #87f1d3;outline-offset:3px}
+label{display:flex;align-items:center;flex:1 0 230px;gap:10px;color:#d2deee}input{flex:1;min-width:72px;accent-color:#88ddc8}output{font-variant-numeric:tabular-nums;font-weight:650;min-width:4.9em;text-align:right}
+.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.panel{border:1px solid #334660;background:#192334;border-radius:14px;overflow:hidden;padding:14px;min-width:0}
+.tag{font-size:.72rem;letter-spacing:.1em;font-weight:750;text-transform:uppercase;color:#f4b27f}.right .tag{color:#8de5c7}
+h2{font-size:clamp(1.05rem,2.1vw,1.32rem);line-height:1.25;margin:.35rem 0 .7rem}
+svg,canvas{display:block;width:100%;height:auto;background:#000;border-radius:7px}.macro{aspect-ratio:10/2.7;overflow:hidden}.panel p.note{font-size:.81rem;color:#bacbe0;margin:.4rem 0 0}
+.reading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem .7rem;margin:8px 0 13px;font-size:.86rem;color:#cfdbeb}
+.reading strong{font-size:clamp(1.3rem,3.3vw,2rem);font-variant-numeric:tabular-nums;color:#ffc698}.right strong{color:#92e8cb}
+canvas{image-rendering:pixelated;aspect-ratio:144/48}
+.field-stage{background:#000;min-height:64px;display:grid;place-items:center;border-radius:7px;overflow:hidden}
+.panels[data-scale="native"] canvas{width:var(--native-field-width);max-width:100%}
+.explain{margin-top:18px;padding:14px 16px;border:1px solid #334660;border-radius:12px;color:#d3e0ef}.explain strong{color:#fff}.explain p:last-child{margin-bottom:0}.tiny{font-size:.83rem;color:#adbed6}
+@media(max-width:580px){main{padding:14px}.panels{gap:8px}.panel{padding:8px}.tag{font-size:.64rem;letter-spacing:.05em}.reading{min-height:3.4rem}.panel p.note{font-size:.74rem}label{flex-basis:100%}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="eyebrow">A texture-filtering demonstration</p>
+<h1>Same moving star. Different brightness.</h1>
+<p class="intro"><strong>The camera and pixel grid stay fixed.</strong> The star moves sideways at the same speed on both sides. Watch the total light change on the left as it crosses the gap between pixel centers.</p>
+</header>
+<div class="controls">
+<button id="play" type="button">Pause</button>
+<button id="aligned" type="button">Pixel center</button>
+<button id="half" type="button">Halfway</button>
+<button id="scale" type="button" aria-pressed="false">Magnify star field</button>
+<label for="travel">Star position <input id="travel" type="range" min="0" max="4000" step="5" value="500"><output id="position" for="travel">0.50 px</output></label>
+</div>
+<div class="panels" id="panels" data-scale="native">
+<section class="panel left" aria-labelledby="left-title">
+<span class="tag">Encoded-space blend</span><h2 id="left-title">Average the stored codes</h2>
+<svg class="macro" viewBox="0 0 400 108" role="img" aria-label="Magnified pixels with a star moving relative to a fixed grid">
+<g id="encoded-cells"><path fill="#808080" d="M80 23h80v62H80z"/></g>
+<path d="M0 23H400M0 85H400M40 23V85M80 23V85M120 23V85M160 23V85M200 23V85M240 23V85M280 23V85M320 23V85M360 23V85" fill="none" stroke="#4c5564" stroke-width="1"/>
+<path d="M0 0l-6 9h12z" fill="#ffb57e" id="encoded-marker" transform="translate(120 91)"/>
+</svg>
+<div class="reading"><span>Total light across the two pixels</span><strong id="encoded-light">42.8%</strong></div>
+<div class="field-stage"><canvas id="encoded-field" width="144" height="48" aria-label="A star field whose individual stars dim between pixel centers">The encoded-space stars dim between pixels.</canvas></div>
+<p class="note">The star field drifts left to right and wraps at the edge.</p>
+</section>
+<section class="panel right" aria-labelledby="right-title">
+<span class="tag">Linear-light blend</span><h2 id="right-title">Average the light values</h2>
+<svg class="macro" viewBox="0 0 400 108" role="img" aria-label="The same magnified star at the same position with correct filtering">
+<g id="linear-cells"><path fill="#bcbcbc" d="M80 23h80v62H80z"/></g>
+<path d="M0 23H400M0 85H400M40 23V85M80 23V85M120 23V85M160 23V85M200 23V85M240 23V85M280 23V85M320 23V85M360 23V85" fill="none" stroke="#4c5564" stroke-width="1"/>
+<path d="M0 0l-6 9h12z" fill="#8de5c7" id="linear-marker" transform="translate(120 91)"/>
+</svg>
+<div class="reading"><span>Total light across the two pixels</span><strong id="linear-light">100.0%</strong></div>
+<div class="field-stage"><canvas id="linear-field" width="144" height="48" aria-label="The same star field with no change in each star's total light">The linear-light stars keep their total light.</canvas></div>
+<p class="note">Same stars, positions, and speed as the left.</p>
+</section>
+</div>
+<div class="explain">
+<p><strong>Try “Halfway.”</strong> On the left, each pixel gets a stored sRGB code of <b>0.50</b>. That code represents only <b>21.4%</b> white light per pixel, so the star has <b>42.8%</b> of its original light. On the right, each pixel gets <b>50%</b> white light, so the two still add up to <b>100%</b>.</p>
+<p class="tiny">Each star starts as one texel, but two neighboring screen pixels can light up at once. The top shows those pixels enlarged on purpose. The bottom starts near native pixel scale (browser scaling may vary); use <b>Magnify star field</b> to enlarge it. Linear-light filtering preserves total light, not the exact shape of the visible dot. This is a simulation, not a headset recording.</p>
+<noscript><p class="tiny">Animation requires JavaScript. The top row above shows the two halfway results.</p></noscript>
+</div>
+</main>
+<script>
+'use strict';
+const decode = x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4;
+const encode = x => x === 1 ? 1 : x <= .0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - .055;
+const sampleCodes = (phase, linear, strength = 1) =>
+  [1 - phase, phase].map(w => linear ? encode(strength * w) : encode(strength) * w);
+const light = pair => pair.reduce((sum,x) => sum + decode(x), 0);
+const toByte = x => Math.round(255 * Math.max(0, Math.min(1, x)));
+const at = id => document.getElementById(id);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fieldWidth = at('encoded-field').width;
+let travel = .5, fieldTravel = .5, playing = !reduceMotion, direction = 1, previous = null, request = null;
+const play = at('play'), travelControl = at('travel');
+const scaleButton = at('scale'), panels = at('panels');
+function setNativeWidth(){
+  const density = window.devicePixelRatio || 1;
+  panels.style.setProperty('--native-field-width', `${fieldWidth / density}px`);
+}
+setNativeWidth();
+window.addEventListener('resize',setNativeWidth);
+scaleButton.addEventListener('click',()=>{
+  const magnify = panels.getAttribute('data-scale') === 'native';
+  panels.setAttribute('data-scale', magnify ? 'magnified' : 'native');
+  scaleButton.setAttribute('aria-pressed',String(magnify));
+  scaleButton.textContent = magnify ? 'Show native scale' : 'Magnify star field';
+});
+const views = [false,true].map(linear => {
+  const id = linear ? 'linear' : 'encoded';
+  const group = at(id + '-cells');
+  group.replaceChildren();
+  const cells = Array.from({length:10}, (_,x) => {
+    const r = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    r.setAttribute('x', x * 40); r.setAttribute('y', 23);
+    r.setAttribute('width', 40); r.setAttribute('height', 62);
+    group.appendChild(r); return r;
+  });
+  const canvas = at(id + '-field');
+  const ctx = canvas.getContext('2d');
+  const image = ctx.createImageData(canvas.width, canvas.height);
+  for(let i=3; i<image.data.length; i+=4) image.data[i]=255;
+  const row = (x,y,code) => {
+    const i = (y * canvas.width + x) * 4;
+    const v = toByte(code);
+    image.data[i] = image.data[i+1] = image.data[i+2] = v;
+  };
+  return {linear, cells, marker:at(id+'-marker'), reading:at(id+'-light'), ctx, image, row};
+});
+const stars = Array.from({length:36}, (_,i)=>({
+  x:8+(i*73+19)%124 + ((i*31+19)%97)/97,
+  y:i+6,
+  l:.43+((i*67+23)%101)*.0056
+}));
+function fieldTaps(x,distance){
+  const position=(x+distance)%fieldWidth;
+  const first=Math.floor(position);
+  return [first,(first+1)%fieldWidth,position-first];
+}
+function draw() {
+  const x=2+travel, column=Math.floor(x), phase=x-column;
+  for(const v of views){
+    const pair=sampleCodes(phase,v.linear);
+    for(let i=0;i<10;i++){
+      const value=toByte(i===column?pair[0]:i===column+1?pair[1]:0);
+      v.cells[i].setAttribute('fill',`rgb(${value},${value},${value})`);
+    }
+    v.marker.setAttribute('transform',`translate(${20+40*x} 91)`);
+    v.reading.textContent=(100*light(pair)).toFixed(1)+'%';
+    for(let i=0;i<v.image.data.length;i+=4) v.image.data[i]=v.image.data[i+1]=v.image.data[i+2]=0;
+    for(const star of stars){
+      const [s0,s1,starPhase]=fieldTaps(star.x,fieldTravel);
+      const [a,b]=sampleCodes(starPhase,v.linear,star.l);
+      v.row(s0,star.y,a);v.row(s1,star.y,b);
+    }
+    v.ctx.putImageData(v.image,0,0);
+  }
+  travelControl.value=String(Math.round(travel*1000));
+  at('position').textContent=travel.toFixed(2)+' px';
+}
+function frame(ms){
+  request=null;
+  if(!playing)return;
+  if(previous!==null){
+    const seconds=Math.min(100,ms-previous)/1000;
+    travel+=direction*seconds*.85;
+    fieldTravel=(fieldTravel+seconds*12)%fieldWidth;
+    if(travel>4){travel=8-travel;direction=-1;}
+    if(travel<0){travel=-travel;direction=1;}
+    draw();
+  }
+  previous=ms;
+  request=requestAnimationFrame(frame);
+}
+function toggle(on){
+  playing=on;previous=null;
+  play.textContent=on?'Pause':'Play';
+  if(on && request===null) request=requestAnimationFrame(frame);
+  if(!on && request!==null){cancelAnimationFrame(request);request=null;}
+}
+function pauseAt(x){toggle(false);travel=x;draw();}
+play.addEventListener('click',()=>toggle(!playing));
+at('aligned').addEventListener('click',()=>pauseAt(0));
+at('half').addEventListener('click',()=>pauseAt(.5));
+travelControl.addEventListener('input',()=>pauseAt(Number(travelControl.value)/1000));
+draw();toggle(playing);
+</script>
+</body>
+</html>
